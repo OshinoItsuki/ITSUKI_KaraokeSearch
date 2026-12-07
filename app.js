@@ -206,6 +206,7 @@ function renderTop(){
           <a class="category-btn top-middle-btn c-teal" href="#tieup"><span class="category-icon">🎞️</span><span>タイアップ</span></a>
           <a class="category-btn top-middle-btn c-purple" href="#foreign"><span class="category-icon">🌐</span><span>外国曲</span></a>
           <a class="category-btn top-middle-btn c-blue" href="#all"><span class="category-icon">📚</span><span>全曲一覧</span></a>
+          <a class="category-btn top-middle-btn c-gold" href="#artist-ranking"><span class="category-icon">🏆</span><span>歌手別登録曲数</span></a>
         </div>
         ${topCustomLinksHtml(DATA.home_links,currentTheme()==='dam')}
       </section>
@@ -576,6 +577,67 @@ function featureRuleNote(key){
   const via=(key==='anime'||key==='tokusatsu')?'タイアップ作品':'歌手名';
   return labels.length?`設定タグ「${labels.map(esc).join(' / ')}」のいずれかが付いた曲を${via}から選択`:`設定された楽曲タグに一致する曲を${via}から選択`;
 }
+
+function renderArtistRanking(){
+  document.title='ITSUKI WEB検索サイト - 歌手別登録曲数';
+  const pmap=peopleMap(), map=new Map();
+  // A complete artist credit (including a collaboration) is one displayed
+  // artist identity, matching the existing person / feature listing behaviour.
+  // Count each published song record once, not the number of videos.
+  for(const song of DATA.songs||[]){
+    const name=String(song.artists||'歌手情報なし').trim()||'歌手情報なし';
+    const key=norm(name)||'__no_artist__';
+    if(!map.has(key))map.set(key,{name,ruby:'',songs:[],ids:new Set()});
+    const item=map.get(key);
+    if(!item.ruby)item.ruby=String(song.artist_rubies||pmap.get(key)?.ruby||name).trim();
+    const sid=String(song.id??song.song_id??'');
+    if(!item.ids.has(sid)){item.ids.add(sid);item.songs.push(song);}
+  }
+  const groups=[...map.values()].sort((a,b)=>b.ids.size-a.ids.size||
+    hira(a.ruby||a.name).localeCompare(hira(b.ruby||b.name),'ja')||a.name.localeCompare(b.name,'ja'));
+  const rankByKey=new Map();
+  let previousCount=-1, rank=0;
+  groups.forEach((g,i)=>{if(g.ids.size!==previousCount)rank=i+1;previousCount=g.ids.size;rankByKey.set(norm(g.name)||'__no_artist__',rank)});
+  pageShell(`${topNav()}<header class="browse-header"><div class="browse-icon">🏆</div><div><div class="browse-title">歌手別登録曲数</div><div class="browse-note">公開中の楽曲を歌手名義ごとに集計・登録曲数が多い順に表示（連名は別名義として集計）</div></div></header>
+    <div class="artist-rank-controls"><label for="artistRankQuery">歌手名</label><input id="artistRankQuery" type="search" placeholder="歌手名で絞り込み" autocomplete="off"><button id="artistRankClear" type="button">クリア</button></div>
+    <div class="artist-rank-summary" id="artistRankSummary" aria-live="polite"></div>
+    <main class="artist-rank-list" id="artistRankList"></main>
+    <div class="artist-rank-more-wrap"><button id="artistRankMore" type="button">もっと表示</button></div>`,'browse-page artist-ranking-page');
+  const input=document.getElementById('artistRankQuery'),clear=document.getElementById('artistRankClear');
+  const summary=document.getElementById('artistRankSummary'),target=document.getElementById('artistRankList');
+  const more=document.getElementById('artistRankMore');
+  let shownCount=100,expanded='';
+  function render(){
+    const q=norm(input.value);
+    const matches=groups.filter(g=>!q||norm(g.name+' '+g.ruby).includes(q));
+    const visible=matches.slice(0,shownCount);
+    const originalTitle=expanded;
+    target.innerHTML=visible.map(g=>{
+      const key=norm(g.name)||'__no_artist__',isOpen=expanded===key;
+      const songs=isOpen?`<div class="artist-rank-songs">${[...g.songs].sort((a,b)=>songReadingKey(a).localeCompare(songReadingKey(b),'ja')).map(songRow).join('')}</div>`:'';
+      return `<section class="artist-rank-entry"><button class="artist-rank-item" type="button" data-rank-key="${esc(key)}" aria-expanded="${isOpen}">
+        <span class="artist-rank-place">${nf(rankByKey.get(key))}位</span>
+        <span class="artist-rank-name">${esc(g.name)}</span>
+        <span class="artist-rank-count">${nf(g.ids.size)}曲</span>
+        <span class="artist-rank-chevron">${isOpen?'▲':'▼'}</span></button>${songs}</section>`;
+    }).join('')||'<div class="browse-empty">該当する歌手はありません</div>';
+    for(const btn of target.querySelectorAll('.artist-rank-item')){
+      btn.onclick=()=>{
+        expanded=expanded===btn.dataset.rankKey?'':btn.dataset.rankKey;
+        render();
+      };
+    }
+    summary.textContent=`${nf(matches.length)}歌手 / ${nf(groups.length)}歌手中（同数は同順位）`;
+    clear.disabled=!input.value;
+    more.hidden=matches.length<=shownCount;
+    if(originalTitle&&expanded===originalTitle){const selected=[...target.querySelectorAll('.artist-rank-item')].find(x=>x.dataset.rankKey===expanded);if(selected)selected.setAttribute('aria-expanded','true');}
+  }
+  input.addEventListener('input',()=>{shownCount=100;expanded='';render()});
+  clear.addEventListener('click',()=>{input.value='';shownCount=100;expanded='';render();input.focus()});
+  more.addEventListener('click',()=>{shownCount+=100;render()});
+  render();
+}
+
 function renderMedleys(){
   document.title='ITSUKI WEB検索サイト - メドレー';
   const songs=(DATA.songs||[]).filter(s=>s.is_medley);
@@ -1374,6 +1436,7 @@ function route(){
   if(a==='person')return renderSearch('person',decodeURIComponent(b||''),decodeURIComponent(parts[2]||''));
   if(a==='feature')return renderFeature(b);
   if(a==='medley')return renderMedleys();
+  if(a==='artist-ranking')return renderArtistRanking();
   if(a==='folder')return renderFolderBrowser();
   if(a==='all')return renderAll();
   if(a==='foreign')return renderForeign();

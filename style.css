@@ -2206,3 +2206,40 @@ html[data-theme="joy"] .web-medley-dialog-actions{background:#f5f5f5;border-top:
 html[data-theme="joy"] .web-medley-dialog .web-medley-close{border:1px solid #b32d20;border-radius:3px;background:linear-gradient(180deg,#e24734,#bb281c);color:#fff}
 @media(max-width:650px){.medley-artist-heading{font-size:16px;padding:10px}.web-medley-dialog-head{padding:15px 16px 12px}.web-medley-dialog .web-medley-items{padding:5px 14px}.web-medley-dialog-actions{padding:12px 14px 16px}}
 .medley-page .medley-grouped-results{grid-template-columns:minmax(0,1fr)}
+
+/* v0.7.34: artist credit ranking */
+.artist-rank-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin:14px 0 8px;padding:12px;border:1px solid #624573;border-radius:10px;background:#17111d;color:#eee}
+.artist-rank-controls label{font-size:13px;font-weight:800}
+.artist-rank-controls input{min-width:0;height:43px;padding:9px 12px;border:1px solid #715681;border-radius:6px;background:#111015;color:#fff;font:inherit}
+.artist-rank-controls button,.artist-rank-more-wrap button{padding:10px 16px;background:#5c3173;border:1px solid #8c58a4;color:#fff;border-radius:6px;font-weight:800;cursor:pointer}
+.artist-rank-controls button:disabled{opacity:.35;cursor:default}
+.artist-rank-summary{margin:8px 4px 12px;color:#b9abbf;font-size:13px}
+.artist-rank-list{display:flex;flex-direction:column;gap:7px;min-height:32vh}
+.artist-rank-entry{min-width:0;border:1px solid #44374b;border-radius:9px;overflow:hidden;background:#18151b}
+.artist-rank-item{display:grid;grid-template-columns:62px minmax(0,1fr) 90px 30px;align-items:center;gap:10px;min-height:64px;width:100%;padding:10px 14px;color:#fff;background:linear-gradient(#242027,#151319);border:0;text-align:left;cursor:pointer;font:inherit}
+.artist-rank-item:hover{background:linear-gradient(#3a2542,#24182a)}
+.artist-rank-place{font-size:18px;font-weight:900;color:#f5cc76;text-align:center}
+.artist-rank-name{font-size:17px;font-weight:800;min-width:0;overflow-wrap:anywhere}
+.artist-rank-count{font-weight:900;text-align:right;font-size:17px;white-space:nowrap}
+.artist-rank-chevron{font-size:13px;text-align:center;color:#c58cda}
+.artist-rank-songs{padding:8px 12px 12px;display:flex;flex-direction:column;gap:7px;border-top:1px solid #54425f}
+.artist-rank-more-wrap{text-align:center;margin:15px 0}
+.artist-rank-more-wrap button{min-width:200px;min-height:44px}
+.artist-rank-more-wrap button[hidden]{display:none}
+html[data-theme="joy"] .artist-rank-controls{background:#f4f4f4;color:#333;border-color:#ccc;border-radius:3px}
+html[data-theme="joy"] .artist-rank-controls input{background:#fff;color:#111;border-color:#aaa}
+html[data-theme="joy"] .artist-rank-controls button,html[data-theme="joy"] .artist-rank-more-wrap button{background:#c63020;border-color:#a72718}
+html[data-theme="joy"] .artist-rank-entry{background:#fff;border-color:#ccc;border-radius:2px}
+html[data-theme="joy"] .artist-rank-item{background:#fff;color:#222;border-bottom:1px solid #ddd}
+html[data-theme="joy"] .artist-rank-item:hover{background:#f7f3f0}
+html[data-theme="joy"] .artist-rank-place{color:#c63020}
+html[data-theme="joy"] .artist-rank-chevron{color:#af2b1f}
+html[data-theme="joy"] .artist-rank-songs{background:#fff;border-color:#ddd}
+html[data-theme="joy"] .artist-rank-summary{color:#666}
+@media(max-width:650px){
+ .artist-rank-controls{grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ .artist-rank-controls label{grid-column:1/-1}
+ .artist-rank-item{grid-template-columns:46px minmax(0,1fr) 64px 18px;gap:6px;padding:8px;min-height:60px}
+ .artist-rank-place{font-size:14px}.artist-rank-name{font-size:14px}.artist-rank-count{font-size:14px}
+ .artist-rank-songs{padding:6px}
+}
