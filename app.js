@@ -169,7 +169,7 @@ function creatorSupportHtml(){
       <a class="creator-support-amazon" href="https://www.amazon.co.jp/dp/B06X982RQ9?th=1&amp;gpo=150" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🎁</span> Amazonギフトカードを購入 <span aria-hidden="true">↗</span></a>
       <a class="creator-support-form" href="https://docs.google.com/forms/d/e/1FAIpQLScI3xIvRJhpHmYEsszrN67dyLQwdTeWS0q6LPeIvgxHHEfaVQ/viewform" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">✉️</span> Amazonギフトコード送付フォーム <span aria-hidden="true">↗</span></a>
     </div>
-    <p class="creator-support-instructions">Amazonギフトカードを購入したら、<strong>ギフトコード番号は上の専用Googleフォームから送ってね。</strong> X（Twitter）のアカウントは不要です。匿名でのご支援にもご利用ください。<strong>ギフトコードをSNSなどの公開投稿には記載しないでください。</strong></p>
+    <p class="creator-support-instructions"><strong>ギフトカード番号は専用のフォームからお送りください。</strong><br>フォームはギフトカード番号以外は任意の記入となります。<strong>ギフトコードをSNSなどの公開投稿には記載しないでください。</strong></p>
   </section>`;
 }
 
@@ -206,7 +206,7 @@ function renderTop(){
           <a class="category-btn top-middle-btn c-teal" href="#tieup"><span class="category-icon">🎞️</span><span>タイアップ</span></a>
           <a class="category-btn top-middle-btn c-purple" href="#foreign"><span class="category-icon">🌐</span><span>外国曲</span></a>
           <a class="category-btn top-middle-btn c-blue" href="#all"><span class="category-icon">📚</span><span>全曲一覧</span></a>
-          <a class="category-btn top-middle-btn c-gold" href="#artist-ranking"><span class="category-icon">🏆</span><span>歌手別登録曲数</span></a>
+          <a class="category-btn top-middle-btn c-gold" href="#artist-ranking"><span class="category-icon">🏆</span><span>歌手別動画数</span></a>
         </div>
         ${topCustomLinksHtml(DATA.home_links,currentTheme()==='dam')}
       </section>
@@ -579,26 +579,33 @@ function featureRuleNote(key){
 }
 
 function renderArtistRanking(){
-  document.title='ITSUKI WEB検索サイト - 歌手別登録曲数';
+  document.title='ITSUKI WEB検索サイト - 歌手別動画数';
   const pmap=peopleMap(), map=new Map();
   // A complete artist credit (including a collaboration) is one displayed
   // artist identity, matching the existing person / feature listing behaviour.
-  // Count each published song record once, not the number of videos.
+  // Sum the number of public video files, including multiple versions of a song.
   for(const song of DATA.songs||[]){
     const name=String(song.artists||'歌手情報なし').trim()||'歌手情報なし';
     const key=norm(name)||'__no_artist__';
-    if(!map.has(key))map.set(key,{name,ruby:'',songs:[],ids:new Set()});
+    if(!map.has(key))map.set(key,{name,ruby:'',songs:[],ids:new Set(),videoCount:0});
     const item=map.get(key);
     if(!item.ruby)item.ruby=String(song.artist_rubies||pmap.get(key)?.ruby||name).trim();
     const sid=String(song.id??song.song_id??'');
-    if(!item.ids.has(sid)){item.ids.add(sid);item.songs.push(song);}
+    if(!item.ids.has(sid)){
+      item.ids.add(sid);
+      item.songs.push(song);
+      // Exporter records the number of *published linked video files* for
+      // each song. One song with five videos contributes five to the ranking.
+      const count=Number(song.video_count);
+      if(Number.isFinite(count)&&count>0)item.videoCount+=Math.floor(count);
+    }
   }
-  const groups=[...map.values()].sort((a,b)=>b.ids.size-a.ids.size||
+  const groups=[...map.values()].sort((a,b)=>b.videoCount-a.videoCount||
     hira(a.ruby||a.name).localeCompare(hira(b.ruby||b.name),'ja')||a.name.localeCompare(b.name,'ja'));
   const rankByKey=new Map();
   let previousCount=-1, rank=0;
-  groups.forEach((g,i)=>{if(g.ids.size!==previousCount)rank=i+1;previousCount=g.ids.size;rankByKey.set(norm(g.name)||'__no_artist__',rank)});
-  pageShell(`${topNav()}<header class="browse-header"><div class="browse-icon">🏆</div><div><div class="browse-title">歌手別登録曲数</div><div class="browse-note">公開中の楽曲を歌手名義ごとに集計・登録曲数が多い順に表示（連名は別名義として集計）</div></div></header>
+  groups.forEach((g,i)=>{if(g.videoCount!==previousCount)rank=i+1;previousCount=g.videoCount;rankByKey.set(norm(g.name)||'__no_artist__',rank)});
+  pageShell(`${topNav()}<header class="browse-header"><div class="browse-icon">🏆</div><div><div class="browse-title">歌手別動画数</div><div class="browse-note">公開中の動画本数を歌手名義ごとに集計・多い順に表示（1曲に複数映像がある場合は本数分計上・連名は別名義として集計）</div></div></header>
     <div class="artist-rank-controls"><label for="artistRankQuery">歌手名</label><input id="artistRankQuery" type="search" placeholder="歌手名で絞り込み" autocomplete="off"><button id="artistRankClear" type="button">クリア</button></div>
     <div class="artist-rank-summary" id="artistRankSummary" aria-live="polite"></div>
     <main class="artist-rank-list" id="artistRankList"></main>
@@ -618,7 +625,7 @@ function renderArtistRanking(){
       return `<section class="artist-rank-entry"><button class="artist-rank-item" type="button" data-rank-key="${esc(key)}" aria-expanded="${isOpen}">
         <span class="artist-rank-place">${nf(rankByKey.get(key))}位</span>
         <span class="artist-rank-name">${esc(g.name)}</span>
-        <span class="artist-rank-count">${nf(g.ids.size)}曲</span>
+        <span class="artist-rank-count">${nf(g.videoCount)}本</span>
         <span class="artist-rank-chevron">${isOpen?'▲':'▼'}</span></button>${songs}</section>`;
     }).join('')||'<div class="browse-empty">該当する歌手はありません</div>';
     for(const btn of target.querySelectorAll('.artist-rank-item')){
