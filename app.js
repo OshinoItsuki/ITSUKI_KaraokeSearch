@@ -167,9 +167,9 @@ function creatorSupportHtml(){
     <p class="creator-support-note">Amazonギフトカードで150円～（手数料なし）から応援できるよ！ ご支援は任意です。</p>
     <div class="creator-support-actions">
       <a class="creator-support-amazon" href="https://www.amazon.co.jp/dp/B06X982RQ9?th=1&amp;gpo=150" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🎁</span> Amazonギフトカードを購入 <span aria-hidden="true">↗</span></a>
-      <a class="creator-support-x" href="https://x.com/Itsuki_karaoke" target="_blank" rel="noopener noreferrer"><span class="creator-support-x-icon" aria-hidden="true">𝕏</span> 忍野カラオケ製作所のDMへ <span aria-hidden="true">↗</span></a>
+      <a class="creator-support-form" href="https://docs.google.com/forms/d/e/1FAIpQLScI3xIvRJhpHmYEsszrN67dyLQwdTeWS0q6LPeIvgxHHEfaVQ/viewform" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">✉️</span> Amazonギフトコード送付フォーム <span aria-hidden="true">↗</span></a>
     </div>
-    <p class="creator-support-instructions">購入したギフトコードは、X（@Itsuki_karaoke）のDMで送ってね。<strong>公開ポストやリプライには記載しないでください。</strong></p>
+    <p class="creator-support-instructions">Amazonギフトカードを購入したら、<strong>ギフトコード番号は上の専用Googleフォームから送ってね。</strong> X（Twitter）のアカウントは不要です。匿名でのご支援にもご利用ください。<strong>ギフトコードをSNSなどの公開投稿には記載しないでください。</strong></p>
   </section>`;
 }
 

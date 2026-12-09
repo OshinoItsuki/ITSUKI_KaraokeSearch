@@ -1804,8 +1804,8 @@ html[data-theme="joy"] .creator-youtube-button:focus-visible{outline-color:#d91f
 .creator-support-actions a:hover{filter:brightness(1.1)}
 .creator-support-actions a:focus-visible{outline:3px solid #ffcc71;outline-offset:3px}
 .creator-support-amazon{background:#f5b44a;color:#222!important}
-.creator-support-x{background:#141414;border:1px solid #666;color:#fff!important}
-.creator-support-x-icon{font-size:18px;font-weight:700}
+.creator-support-form{background:#247447;border:1px solid #4eac7a;color:#fff!important}
+
 .creator-support-instructions{margin:12px 0 0;font-size:12px;color:#e0dce3;line-height:1.7}
 .creator-support-instructions strong{color:#ffdb98}
 html[data-theme="joy"] .creator-support{background:#fff;color:#242424;border:1px solid #d2d2d2;border-left:5px solid #e12c3b;border-radius:3px}
@@ -2243,3 +2243,6 @@ html[data-theme="joy"] .artist-rank-summary{color:#666}
  .artist-rank-place{font-size:14px}.artist-rank-name{font-size:14px}.artist-rank-count{font-size:14px}
  .artist-rank-songs{padding:6px}
 }
+
+/* v0.7.35: Google Form is the dedicated gift-code destination for both themes. */
+html[data-theme="joy"] .creator-support-form{background:#27834d;border-color:#1d693e;color:#fff!important}
