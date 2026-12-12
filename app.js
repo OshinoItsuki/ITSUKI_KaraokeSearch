@@ -112,16 +112,18 @@ function songFeatureTags(s){
   if(f.tokusatsu)out.push(['特撮映像','tokusatsu']);
   if(f.live)out.push(['ライブ映像','live']);
   if(f.parts)out.push(['パート分け','parts']);
+  if(f.exclusive)out.push(['ここだけ','exclusive']);
   return out;
 }
 function songRow(s){
   const tags=[];
   if(s.video_count>1)tags.push(`${s.video_count}動画`);
+  if(Number(s.recommended_video_count||0)>0)tags.push(`🌟 おすすめ動画 ${nf(s.recommended_video_count)}本`);
   for(const x of (s.vocal_labels||[]))tags.push(x);
   for(const x of (s.languages||[]))tags.push(x);
   const ft=songFeatureTags(s);
   const featureHtml=ft.length?ft.map(([label,key])=>`<span class="web-list-feature-tag ${key}">${esc(label)}</span>`).join(''):`<span class="web-list-feature-tag none">♪</span>`;
-  return `<a class="denmoku-song-row web-song-row-link" href="${songHref(s)}"><div class="web-list-feature-column">${featureHtml}</div><div class="denmoku-song-main"><div class="denmoku-song-title">${esc(s.song_name||'曲名不明')}</div><div class="denmoku-song-artist">${esc(s.artists||'歌手情報なし')}</div>${songMeta(s)?`<div class="denmoku-song-meta">${esc(songMeta(s))}</div>`:''}${tags.length?`<div>${tags.map(x=>`<span class="web-chip">${esc(x)}</span>`).join('')}</div>`:''}</div><div class="web-song-count web-detail-open"><strong>›</strong>詳細</div></a>`
+  return `<a class="denmoku-song-row web-song-row-link${Number(s.recommended_video_count||0)>0?' web-recommended-song-row':''}" href="${songHref(s)}"><div class="web-list-feature-column">${featureHtml}</div><div class="denmoku-song-main"><div class="denmoku-song-title">${esc(s.song_name||'曲名不明')}</div><div class="denmoku-song-artist">${esc(s.artists||'歌手情報なし')}</div>${songMeta(s)?`<div class="denmoku-song-meta">${esc(songMeta(s))}</div>`:''}${tags.length?`<div>${tags.map(x=>`<span class="web-chip">${esc(x)}</span>`).join('')}</div>`:''}</div><div class="web-song-count web-detail-open"><strong>›</strong>詳細</div></a>`
 }
 function renderSongList(target, list, empty='該当する曲がありません', limit=300){
   target.innerHTML='';
@@ -201,6 +203,8 @@ function renderTop(){
           <a class="category-btn top-middle-btn c-orange" href="#feature/tokusatsu"><span class="category-icon">⚡</span><span>特撮映像</span></a>
           <a class="category-btn top-middle-btn c-sky" href="#feature/parts"><span class="category-icon">👥</span><span>パート分け</span></a>
           ${(DATA.songs||[]).some(s=>s.is_medley)?'<a class="category-btn top-middle-btn c-pink" href="#medley"><span class="category-icon">🎼</span><span>メドレー</span></a>':''}
+          <a class="category-btn top-middle-btn c-gold web-recommend-top" href="#recommended"><span class="category-icon">🌟</span><span>おすすめ動画</span></a>
+          <a class="category-btn top-middle-btn c-purple" href="#exclusive"><span class="category-icon">🎤</span><span>ここだけカラオケ</span></a>
           <a class="category-btn top-middle-btn c-rose" href="#era"><span class="category-icon">🕒</span><span>あの頃・この頃</span></a>
           <a class="category-btn top-middle-btn c-gold" href="#search/keyword"><span class="category-icon">🔎</span><span>キーワード</span></a>
           <a class="category-btn top-middle-btn c-teal" href="#tieup"><span class="category-icon">🎞️</span><span>タイアップ</span></a>
@@ -376,7 +380,7 @@ function renderSearch(initialMode='title',directPerson='',directRole=''){
     ${joyHeader()}
     <div class="denmoku-toolbar"><a class="denmoku-top-btn" href="#top">TOP</a><button class="denmoku-remote-btn" type="button" disabled title="公開版では利用できません">リモコン</button><div class="denmoku-searchbox"><input id="searchInput" type="text" autocomplete="off" enterkeyhint="search" placeholder="検索語を入力" aria-controls="searchHistoryPanel" aria-expanded="false"><button id="clearBtn" type="button" title="検索語・検索結果をクリア" aria-label="検索語と検索結果をクリア">×</button><div id="searchHistoryPanel" class="denmoku-history-panel" hidden></div></div><button id="searchBtn" class="denmoku-hit-btn" type="button"><span id="hitCount">0</span><small>Hits</small></button></div>
     <div id="searchTabs" class="denmoku-tabs" role="tablist" aria-label="検索対象"></div>
-    <div id="featureFilterPanel" class="web-search-feature-filters" aria-label="曲の特徴で絞り込み" style="display:none"><span class="web-filter-title">絞り込み</span><button type="button" data-feature-filter="anime">アニメ・ゲーム映像</button><button type="button" data-feature-filter="tokusatsu">特撮映像</button><button type="button" data-feature-filter="live">ライブ映像</button><button type="button" data-feature-filter="parts">パート分け</button><small>複数選択はAND条件 / 4つすべてONで解除</small></div>
+    <div id="featureFilterPanel" class="web-search-feature-filters" aria-label="曲の特徴で絞り込み" style="display:none"><span class="web-filter-title">絞り込み</span><button type="button" data-feature-filter="anime">アニメ・ゲーム映像</button><button type="button" data-feature-filter="tokusatsu">特撮映像</button><button type="button" data-feature-filter="live">ライブ映像</button><button type="button" data-feature-filter="parts">パート分け</button><button type="button" data-feature-filter="exclusive">ここだけ</button><button type="button" data-feature-filter="recommended">おすすめ動画</button><small>複数選択はAND条件 / すべてONで解除</small></div>
     <div class="denmoku-subbar"><div id="modeGuide">検索語を入力してEnterキーを押してください</div></div>
     <div id="fileOnlyPanel" class="denmoku-file-only" style="display:none"><label class="file-only-main"><input id="fileOnly" type="checkbox"> ファイル名・フォルダ名だけで検索</label><div id="fileSearchOptions" class="denmoku-file-search-options" style="display:none"><label><span>一致方法</span><select id="fileMatchMode"><option value="partial">部分一致</option><option value="exact">完全一致</option><option value="prefix">前方一致</option><option value="suffix">後方一致</option></select></label><label class="check-label"><input id="fileFuzzy" type="checkbox" checked> 記号・スペースをあいまいにする</label></div><small>あいまいONでは空白・_・記号の違いを無視します。公開済みの相対パスだけを検索します。</small></div>
     <div id="personSearchOptions" class="denmoku-artist-options" style="display:none"><label><span>一致方法</span><select id="personMatchMode"><option value="partial">部分一致</option><option value="exact">完全一致</option><option value="prefix">前方一致</option></select></label></div>
@@ -387,7 +391,7 @@ function renderSearch(initialMode='title',directPerson='',directRole=''){
   const searchTabs=document.getElementById('searchTabs'),modeGuide=document.getElementById('modeGuide'),fileOnlyPanel=document.getElementById('fileOnlyPanel'),fileOnly=document.getElementById('fileOnly'),fileSearchOptions=document.getElementById('fileSearchOptions'),fileMatchMode=document.getElementById('fileMatchMode'),fileFuzzy=document.getElementById('fileFuzzy'),personOptions=document.getElementById('personSearchOptions'),personMatch=document.getElementById('personMatchMode'),relationsBox=document.getElementById('personRelations'),personSongKanaBar=document.getElementById('personSongKanaBar');
   const featureFilterPanel=document.getElementById('featureFilterPanel'),featureFilterButtons=[...featureFilterPanel.querySelectorAll('[data-feature-filter]')],selectedFeatureFilters=new Set(),pmap=peopleMap(),kanaKeys=['あ','か','さ','た','な','は','ま','や','ら','わ'];
   function syncFeatureVisibility(){const visible=currentMode==='title'&&!selectedEntity;featureFilterPanel.style.display=visible?'flex':'none';if(!visible&&selectedFeatureFilters.size){selectedFeatureFilters.clear();refreshFeatureButtons()}}
-  function applyFeatures(list){if(currentMode!=='title'||!selectedFeatureFilters.size)return list;return list.filter(s=>[...selectedFeatureFilters].every(k=>!!s?.features?.[k]))}
+  function applyFeatures(list){if(currentMode!=='title'||!selectedFeatureFilters.size)return list;return list.filter(s=>[...selectedFeatureFilters].every(k=>k==='recommended'?Number(s?.recommended_video_count||0)>0:!!s?.features?.[k]))}
   function hidePersonKana(){currentSongKanaBucket='';personSongKanaBar.style.display='none';personSongKanaBar.innerHTML=''}
   function renderPersonKana(list){if(currentMode!=='person'||!selectedEntity){personSongKanaBar.style.display='none';personSongKanaBar.innerHTML='';return}const songs=list||[];if(currentSongKanaBucket&&!songs.some(s=>kanaBucket(s.song_ruby||s.song_name)===currentSongKanaBucket))currentSongKanaBucket='';personSongKanaBar.style.display='grid';personSongKanaBar.innerHTML='';for(const k of kanaKeys){const b=document.createElement('button');b.type='button';b.textContent=k;b.disabled=!songs.some(s=>kanaBucket(s.song_ruby||s.song_name)===k);b.classList.toggle('active',currentSongKanaBucket===k);b.onclick=()=>{currentSongKanaBucket=currentSongKanaBucket===k?'':k;renderFilteredSongs(lastSongResults,false)};personSongKanaBar.appendChild(b)}}
   function renderFilteredSongs(list,remember=true,empty='該当する曲がありません'){if(remember)lastSongResults=sortSongsByReading(list||[]);const f=applyFeatures(lastSongResults);renderPersonKana(f);const shown=currentMode==='person'&&selectedEntity&&currentSongKanaBucket?f.filter(s=>kanaBucket(s.song_ruby||s.song_name)===currentSongKanaBucket):f;hit.textContent=String(shown.length);renderSongList(results,shown,empty)}
@@ -715,6 +719,57 @@ function renderFeature(slug){
   renderList();
 }
 
+function renderSpecialCollection(kind){
+  const recommended=kind==='recommended';
+  const title=recommended?'おすすめ動画':'ここだけカラオケ';
+  document.title='ITSUKI WEB検索サイト - '+title;
+  const source=(DATA.songs||[]).filter(s=>recommended?Number(s.recommended_video_count||0)>0:!!s.features?.exclusive);
+  const pmap=peopleMap(),groupMap=new Map();
+  for(const song of source){
+    const name=String(song.artists||'歌手情報なし').trim()||'歌手情報なし';
+    const key=norm(name)||'__no_artist__';
+    const ruby=String(song.artist_rubies||pmap.get(key)?.ruby||name).trim();
+    if(!groupMap.has(key))groupMap.set(key,{name,ruby,songs:[]});
+    groupMap.get(key).songs.push(song);
+  }
+  const groups=[...groupMap.values()].sort((a,b)=>hira(a.ruby||a.name).localeCompare(hira(b.ruby||b.name),'ja')||a.name.localeCompare(b.name,'ja'));
+  const kanaKeys=['あ','か','さ','た','な','は','ま','や','ら','わ'];
+  const note=recommended?'製作者が選んだおすすめの動画を掲載（曲ごとにおすすめの動画本数を表示）':'「ここだけ」タグが付いた曲を掲載';
+  pageShell(`${topNav()}<header class="browse-header"><div class="browse-icon">${recommended?'🌟':'🎤'}</div><div><div class="browse-title">${title}</div><div class="browse-note">${note}</div></div></header><div class="special-collection-filter-dock"><div class="artist-name-filter" id="specialCollectionFilter"></div><div class="kana-jump" id="specialCollectionKana"></div></div><div id="specialCollectionCount" class="special-collection-count"></div><main class="browse-results special-collection-results" id="specialCollectionResults"></main>`,'browse-page special-collection-page'+(recommended?' recommended-collection-page':' exclusive-collection-page'));
+  const filter=document.getElementById('specialCollectionFilter');
+  const kana=document.getElementById('specialCollectionKana');
+  const results=document.getElementById('specialCollectionResults');
+  const summary=document.getElementById('specialCollectionCount');
+  const input=document.createElement('input');input.type='search';input.className='artist-name-filter-input';input.placeholder='歌手名・曲名で検索';input.setAttribute('aria-label','歌手名・曲名で検索');
+  const label=document.createElement('span');label.className='artist-name-filter-label';label.textContent='キーワード';
+  const clear=document.createElement('button');clear.type='button';clear.className='artist-name-filter-clear';clear.textContent='クリア';clear.disabled=true;
+  filter.append(label,input,clear);
+  const state={q:'',kana:''};
+  const kanaButtons=new Map();
+  for(const k of kanaKeys){
+    const b=document.createElement('button');b.type='button';b.textContent=k;
+    b.disabled=!groups.some(g=>kanaBucket(g.ruby||g.name)===k);
+    b.setAttribute('aria-pressed','false');
+    b.onclick=()=>{state.kana=state.kana===k?'':k;render()};
+    kana.appendChild(b);kanaButtons.set(k,b);
+  }
+  input.oninput=()=>{state.q=input.value;clear.disabled=!state.q;render()};
+  clear.onclick=()=>{input.value='';state.q='';clear.disabled=true;render();input.focus()};
+  function render(){
+    const q=norm(state.q);let total=0;
+    const visible=groups.map(g=>{
+      if(state.kana&&kanaBucket(g.ruby||g.name)!==state.kana)return null;
+      const found=g.songs.filter(s=>!q||norm([g.name,g.ruby,s.song_name,s.song_ruby,s.song_keyword,s.tags].join(' ')).includes(q));
+      if(!found.length)return null;
+      total+=found.length;return {...g,songs:found};
+    }).filter(Boolean);
+    for(const [k,b] of kanaButtons){b.classList.toggle('active',state.kana===k);b.setAttribute('aria-pressed',String(state.kana===k))}
+    summary.textContent=`${nf(visible.length)}歌手 / ${nf(total)}曲${recommended?'（おすすめ動画 '+nf(visible.reduce((n,g)=>n+g.songs.reduce((a,s)=>a+Number(s.recommended_video_count||0),0),0))+'本）':''}`;
+    results.innerHTML=visible.length?visible.map(g=>`<section class="medley-artist-group"><h2 class="medley-artist-heading"><span>${esc(g.name)}</span><small>${nf(g.songs.length)}曲</small></h2><div class="medley-artist-songs">${[...g.songs].sort((a,b)=>songReadingKey(a).localeCompare(songReadingKey(b),'ja')).map(songRow).join('')}</div></section>`).join(''):'<div class="browse-empty">該当する曲はありません</div>';
+  }
+  render();
+}
+
 function renderFolderBrowser(){
   document.title='ITSUKI WEB検索サイト - フォルダから探す';
   const fb=DATA.folder_browser||{};
@@ -832,7 +887,7 @@ function renderFolderBrowser(){
   }
   function renderRows(){
     if(!visibleItems.length){fileList.innerHTML='<div class="digizo-empty">表示できる項目がありません</div>';updateSelection();return}
-    fileList.innerHTML=visibleItems.map((item,i)=>`<button type="button" class="digizo-file-row${i===selectedIndex?' selected':''}" role="option" aria-selected="${i===selectedIndex?'true':'false'}" data-index="${i}"><span class="digizo-item-icon ${rowIconClass(item)}" aria-hidden="true"></span><span class="digizo-item-name">${esc(item.name)}</span></button>`).join('');
+    fileList.innerHTML=visibleItems.map((item,i)=>`<button type="button" class="digizo-file-row${i===selectedIndex?' selected':''}" role="option" aria-selected="${i===selectedIndex?'true':'false'}" data-index="${i}"><span class="digizo-item-icon ${rowIconClass(item)}" aria-hidden="true"></span><span class="digizo-item-name">${esc(item.name)}${item.recommended?'<strong class="web-recommend-inline">🌟 おすすめ</strong>':''}</span></button>`).join('');
     fileList.querySelectorAll('.digizo-file-row').forEach(row=>{
       row.addEventListener('focus',()=>{selectedIndex=Number(row.dataset.index)||0;updateSelection()});
       row.addEventListener('click',()=>{selectedIndex=Number(row.dataset.index)||0;updateSelection()});
@@ -852,7 +907,7 @@ function renderFolderBrowser(){
     rootId=String(root.id);currentPath=key;currentRootName=root.name||'HDD';
     if(!node){rawItems=[];selectedIndex=0;renderRows();return}
     const folders=(node.folders||[]).map(name=>({type:'folder',name:String(name)}));
-    const files=(node.files||[]).map(x=>({type:'video',name:String(x.name||''),video_id:Number(x.video_id||0),song_id:String(x.song_id||'')}));
+    const files=(node.files||[]).map(x=>({type:'video',name:String(x.name||''),video_id:Number(x.video_id||0),song_id:String(x.song_id||''),recommended:!!x.recommended}));
     rawItems=folders.concat(files);selectedIndex=0;applyView();
   }
   function childPath(name){return [currentPath,name].filter(Boolean).join('/')}
@@ -861,7 +916,7 @@ function renderFolderBrowser(){
     const song=item.song_id?songMap.get(String(item.song_id)):null;
     if(song){location.hash=songHref(song);return}
     detailBody.innerHTML=`
-      <div class="web-folder-detail-file">🎬 ${esc(item.name)}</div>
+      <div class="web-folder-detail-file">🎬 ${esc(item.name)}${item.recommended?' <span class="web-recommend-inline">🌟 おすすめ動画</span>':''}</div>
       <h2 id="folderDetailTitle">楽曲DB未紐づけ動画</h2>
       <div class="web-folder-detail-note">この動画は楽曲DBに紐づいていないため、ファイル名のみ表示しています。</div>`;
     detailModal.hidden=false;
@@ -971,6 +1026,8 @@ function renderSongDetail(songId){
   if(song.features?.anime)badges.push('アニメ・ゲーム映像');
   if(song.features?.tokusatsu)badges.push('特撮映像');
   if(song.features?.parts)badges.push('パート分け');
+  if(song.features?.exclusive)badges.push('ここだけ');
+  if(Number(song.recommended_video_count||0)>0)badges.push(`🌟 おすすめ動画 ${song.recommended_video_count}本`);
   const artistLinks=song.artists?[song.artists]:[];
   const tieDisplay=tieUpDisplay(song);
   const tags=uniqueValues(vals(song.tags));
@@ -997,7 +1054,11 @@ function renderSongDetail(songId){
   const plainValues=values=>{const list=uniqueValues(values);return list.length?list.map(esc).join(' / '):''};
   const infoRow=(label,value,wide=false)=>`<div class="joy-song-info-row${wide?' wide':''}"><div class="joy-song-info-label">${esc(label)}</div><div class="joy-song-info-value">${infoValue(value)}</div></div>`;
   const videoPaths=(song.video_paths||[]);
-  const videoHtml=`<details class="joy-song-video-details"><summary><strong>${nf(song.video_count)}本</strong><span>相対パスを表示</span></summary><div class="joy-song-video-list">${videoPaths.length?videoPaths.map(p=>`<div>🎬 ${esc(p)}</div>`).join(''):'<div class="joy-song-info-empty">公開フォルダ内の相対パス情報はありません。</div>'}</div></details>`;
+  const videoEntries=Array.isArray(song.video_entries)&&song.video_entries.length
+    ?song.video_entries
+    :videoPaths.map(p=>({path:p,recommended:false}));
+  const videoRow=e=>`<div class="web-video-variant${e.recommended?' is-recommended':''}"><span>🎬 ${esc(e.path||'公開動画')}</span>${e.recommended?'<strong class="web-video-recommend-mark">🌟 おすすめ動画</strong>':''}</div>`;
+  const videoHtml=`<details class="joy-song-video-details"><summary><strong>${nf(song.video_count)}本</strong><span>相対パスを表示</span></summary><div class="joy-song-video-list">${videoEntries.length?videoEntries.map(videoRow).join(''):'<div class="joy-song-info-empty">公開フォルダ内の相対パス情報はありません。</div>'}</div></details>`;
 
   if(currentTheme()==='joy'){
     const joyInfo=[
@@ -1042,7 +1103,7 @@ function renderSongDetail(songId){
         ${song.song_ruby?`<div class="web-detail-ruby">${esc(song.song_ruby)}</div>`:''}
         <div class="reserve-song-line reserve-artist-row"><div class="reserve-song-icon reserve-person-icon" aria-hidden="true"></div><div class="web-detail-artist-links">${detailLinkList('artist',artistLinks)}</div></div>
         <div class="reserve-core-grid">
-          <div class="reserve-core-cell web-video-path-cell"><details class="web-video-paths"><summary><span>公開動画</span><strong>${nf(song.video_count)}本</strong><span class="web-video-path-arrow" aria-hidden="true">⌄</span></summary><div class="web-video-path-list">${videoPaths.length?videoPaths.map(p=>`<div class="web-video-path-item">🎬 ${esc(p)}</div>`).join(''):'<div class="web-video-path-empty">公開フォルダ内の相対パス情報はありません。</div>'}</div></details></div>
+          <div class="reserve-core-cell web-video-path-cell"><details class="web-video-paths"><summary><span>公開動画</span><strong>${nf(song.video_count)}本</strong><span class="web-video-path-arrow" aria-hidden="true">⌄</span></summary><div class="web-video-path-list">${videoEntries.length?videoEntries.map(e=>`<div class="web-video-path-item${e.recommended?' is-recommended':''}">🎬 ${esc(e.path||'公開動画')}${e.recommended?'<strong class="web-video-recommend-mark">🌟 おすすめ動画</strong>':''}</div>`).join(''):'<div class="web-video-path-empty">公開フォルダ内の相対パス情報はありません。</div>'}</div></details></div>
           <div class="reserve-core-cell reserve-year-cell"><span>リリース年</span><strong>${song.release_year?`<a class="web-detail-year-link" href="${entityHref('year',song.release_year)}">${esc(song.release_year)}年 ›</a>`:'―'}</strong></div>
         </div>
         <div class="reserve-detail-grid">
@@ -1328,7 +1389,7 @@ function updateVideoRow(v){
   const file=v.rel_path||v.filename||'';
   const vocal=v.vocal_label?` <span class="muted">(${esc(v.vocal_label)})</span>`:'';
   const action=linked?`<div class="update-action"><a class="web-update-detail-btn" href="#song/${encodeURIComponent(v.song_id)}">曲詳細</a></div>`:'';
-  return `<article class="update-video-row"><div class="update-video-main"><div class="update-song-title">${esc(title)}</div><div class="update-artist">${esc(artist)}${vocal}</div>${meta}<div class="update-file">${esc(file)}</div></div>${action}</article>`;
+  return `<article class="update-video-row${v.recommended?' is-recommended':''}"><div class="update-video-main"><div class="update-song-title">${v.recommended?'<span class="web-recommend-inline">🌟 おすすめ動画</span> ' :''}${esc(title)}</div><div class="update-artist">${esc(artist)}${vocal}</div>${meta}<div class="update-file">${esc(file)}</div></div>${action}</article>`;
 }
 // Keep the v0.7.7 artist/song reading order; add a visible divider on artist changes.
 function updateArtistGroups(items){
@@ -1443,6 +1504,7 @@ function route(){
   if(a==='person')return renderSearch('person',decodeURIComponent(b||''),decodeURIComponent(parts[2]||''));
   if(a==='feature')return renderFeature(b);
   if(a==='medley')return renderMedleys();
+  if(a==='recommended'||a==='exclusive')return renderSpecialCollection(a);
   if(a==='artist-ranking')return renderArtistRanking();
   if(a==='folder')return renderFolderBrowser();
   if(a==='all')return renderAll();

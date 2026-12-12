@@ -2246,3 +2246,35 @@ html[data-theme="joy"] .artist-rank-summary{color:#666}
 
 /* v0.7.35: Google Form is the dedicated gift-code destination for both themes. */
 html[data-theme="joy"] .creator-support-form{background:#27834d;border-color:#1d693e;color:#fff!important}
+
+/* v0.7.38: ITSUKI ここだけ / おすすめ動画 (per-video) */
+.web-list-feature-tag.exclusive{background:#472b61;border-color:#ba83e6;color:#f4e4ff}
+.web-recommended-song-row{border-left:4px solid #dda52b!important;background:linear-gradient(90deg,rgba(130,88,12,.19),transparent 70%)}
+.web-recommended-song-row:hover{filter:brightness(1.12)}
+.web-recommend-inline{display:inline-block;margin:1px 5px 1px 0;padding:3px 7px;border:1px solid #d9ad41;border-radius:5px;background:#59401b;color:#ffe59f;font-size:.8em;line-height:1.4;font-weight:900;white-space:nowrap}
+.web-video-recommend-mark{display:inline-block;flex-shrink:0;border:1px solid #bd9332;border-radius:5px;background:#694714;color:#ffe19b;font-size:12px;padding:5px 8px;white-space:nowrap}
+.web-video-variant{display:flex;align-items:center;justify-content:space-between;gap:10px;overflow-wrap:anywhere;padding:8px 4px;border-bottom:1px solid #48384f}
+.web-video-variant span{min-width:0;overflow-wrap:anywhere}
+.web-video-variant.is-recommended,.web-video-path-item.is-recommended{background:linear-gradient(90deg,rgba(178,129,37,.27),rgba(183,126,29,.08));border-color:#997531!important}
+.web-video-path-item{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;overflow-wrap:anywhere}
+.special-collection-filter-dock{display:grid;gap:7px;padding:9px;border:1px solid #654977;border-radius:10px;background:#110e18;margin-bottom:10px}
+.special-collection-results{grid-template-columns:minmax(0,1fr)!important;align-content:start}
+.special-collection-count{margin:8px 6px 12px;color:#c6b4d2;font-size:13px;font-weight:700}
+.special-collection-page .medley-artist-songs .denmoku-song-row{width:100%;max-width:none;min-width:0}
+.recommended-collection-page .medley-artist-heading{border-left-color:#efc051;background:linear-gradient(90deg,#483516,#241b15 60%,#171119)}
+.recommended-collection-page .medley-artist-heading small{color:#ffe1a4}
+.exclusive-collection-page .medley-artist-heading{border-left-color:#b27af1}
+.update-video-row.is-recommended{border-left:4px solid #d2a038;background:linear-gradient(90deg,rgba(172,118,22,.13),transparent 70%)}
+html[data-theme="joy"] .web-list-feature-tag.exclusive{color:#78389c;background:#f4e9fc;border-color:#ad85c7}
+html[data-theme="joy"] .web-recommended-song-row{background:#fff8e8!important;border-left:4px solid #d8a42f!important}
+html[data-theme="joy"] .web-recommend-inline{background:#fff4d7;border-color:#dca74c;color:#9d5f00}
+html[data-theme="joy"] .web-video-recommend-mark{background:#fff2c8;border-color:#e4bb63;color:#935900}
+html[data-theme="joy"] .web-video-variant{border-color:#ddd}
+html[data-theme="joy"] .web-video-variant.is-recommended,html[data-theme="joy"] .web-video-path-item.is-recommended{background:#fff3d5;border-color:#d5a749!important}
+html[data-theme="joy"] .special-collection-filter-dock{border:1px solid #ccc;border-radius:0;background:#f4f4f2}
+html[data-theme="joy"] .special-collection-count{color:#666}
+html[data-theme="joy"] .recommended-collection-page .medley-artist-heading{border-left-color:#dca638;background:linear-gradient(90deg,#fff4d5,#f9f7f1);color:#886018}
+html[data-theme="joy"] .recommended-collection-page .medley-artist-heading small{color:#9d6f0f}
+html[data-theme="joy"] .exclusive-collection-page .medley-artist-heading{border-left-color:#8752bb}
+html[data-theme="joy"] .update-video-row.is-recommended{background:#fff9eb;border-left-color:#c99c29}
+@media(max-width:650px){.web-video-variant{flex-direction:column;align-items:flex-start}.web-video-recommend-mark{font-size:11px}.special-collection-filter-dock{padding:7px}}
