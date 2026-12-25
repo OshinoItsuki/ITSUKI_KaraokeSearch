@@ -734,7 +734,7 @@ function renderSpecialCollection(kind){
   }
   const groups=[...groupMap.values()].sort((a,b)=>hira(a.ruby||a.name).localeCompare(hira(b.ruby||b.name),'ja')||a.name.localeCompare(b.name,'ja'));
   const kanaKeys=['あ','か','さ','た','な','は','ま','や','ら','わ'];
-  const note=recommended?'製作者が選んだおすすめの動画を掲載（曲ごとにおすすめの動画本数を表示）':'「ここだけ」タグが付いた曲を掲載';
+  const note=recommended?'製作者が選んだおすすめの動画を掲載（曲ごとにおすすめの動画本数を表示）':'ここだけでしか歌えない曲、スペシャルなバージョンの動画をご紹介!!';
   pageShell(`${topNav()}<header class="browse-header"><div class="browse-icon">${recommended?'🌟':'🎤'}</div><div><div class="browse-title">${title}</div><div class="browse-note">${note}</div></div></header><div class="special-collection-filter-dock"><div class="artist-name-filter" id="specialCollectionFilter"></div><div class="kana-jump" id="specialCollectionKana"></div></div><div id="specialCollectionCount" class="special-collection-count"></div><main class="browse-results special-collection-results" id="specialCollectionResults"></main>`,'browse-page special-collection-page'+(recommended?' recommended-collection-page':' exclusive-collection-page'));
   const filter=document.getElementById('specialCollectionFilter');
   const kana=document.getElementById('specialCollectionKana');
